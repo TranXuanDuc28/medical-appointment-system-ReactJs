@@ -6,6 +6,16 @@ const handleLoginApi = (email, password) => {
   return axios.post("/api/login", { email, password });
 };
 
+const forgotPasswordApi = (email) => {
+  return axios.post("/api/forgot-password", { email });
+};
+const checkResetTokenApi = (token) => {
+  return axios.get("/api/reset-password/check", { params: { token } });
+};
+const resetPasswordApi = (token, password) => {
+  return axios.post("/api/reset-password", { token, password });
+};
+
 const handlePatientChatLogin = (email, password) => {
   return axios.post("/api/login-patient-chat", { email, password });
 };
@@ -117,6 +127,9 @@ const saveFCMTokenService = (data) => {
 export {
   registerUser,
   handleLoginApi,
+  forgotPasswordApi,
+  checkResetTokenApi,
+  resetPasswordApi,
   handleGetAllUsers,
   createNewUsersServices,
   deleteUsersServices,

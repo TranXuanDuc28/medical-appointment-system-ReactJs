@@ -1,11 +1,13 @@
 import React, { Component } from "react";
 import { connect } from "react-redux";
 import { push } from "connected-react-router";
+import { Link } from "react-router-dom";
 
 import * as actions from "../../store/actions";
 import "./Login.scss";
 import { handleLoginApi } from "../../services/userServices";
 import { reconnectSocket } from "../../socket";
+import AuthLayout from "./AuthLayout";
 class Login extends Component {
   constructor(props) {
     super(props);
@@ -14,7 +16,14 @@ class Login extends Component {
       password: "",
       isShowPassword: false,
       errMessage: "",
+      isLoading: false,
     };
+  }
+  componentDidMount() {
+    this._mounted = true;
+  }
+  componentWillUnmount() {
+    this._mounted = false;
   }
   handleOnChangeUsername = (event) => {
     this.setState({
@@ -27,8 +36,14 @@ class Login extends Component {
     });
   };
   handleButtonLogin = async () => {
+    if (this.state.isLoading) return;
+    if (!this.state.username.trim() || !this.state.password) {
+      this.setState({ errMessage: "Vui lòng nhập tên đăng nhập và mật khẩu" });
+      return;
+    }
     this.setState({
       errMessage: "",
+      isLoading: true,
     });
     try {
       let data = await handleLoginApi(this.state.username, this.state.password);
@@ -48,7 +63,11 @@ class Login extends Component {
             errMessage: error.response.data.errMessage,
           });
         }
+      } else {
+        this.setState({ errMessage: "Không thể kết nối máy chủ" });
       }
+    } finally {
+      if (this._mounted) this.setState({ isLoading: false });
     }
   };
   isShowHidePassword = () => {
@@ -57,67 +76,93 @@ class Login extends Component {
     });
   };
   render() {
+    const { username, password, isShowPassword, errMessage, isLoading } =
+      this.state;
     return (
-      <div className="login-background">
-        <div className="login-container">
-          <div className="login-content">
-            <div className="col-12 text-login">Login</div>
-            <div className="form-group login-input">
-              <label>Tên đăng nhập</label>
-              <input
-                className="form-control"
-                name="username"
-                placeholder="Nhập tên..."
-                onChange={(event) => this.handleOnChangeUsername(event)}
-              />
-            </div>
-            <div className="form-group login-input">
-              <label>Mật khẩu</label>
-              <div className="custom-input-password">
+      <AuthLayout onSubmit={this.handleButtonLogin}>
+            <h1 className="text-login">Đăng nhập</h1>
+            <p className="text-sub">Chào mừng bạn quay trở lại 👋</p>
+
+            <div className="login-input">
+              <label htmlFor="login-username">Tên đăng nhập</label>
+              <div className="input-wrap">
+                <i className="fas fa-user input-icon"></i>
                 <input
+                  id="login-username"
                   className="form-control"
-                  name="password"
-                  placeholder="Mật khẩu..."
-                  type={this.state.isShowPassword ? "text" : "password"}
-                  onChange={(event) => this.handleOnChangePassword(event)}
+                  name="username"
+                  autoComplete="username"
+                  autoFocus
+                  placeholder="Nhập tên đăng nhập"
+                  value={username}
+                  onChange={this.handleOnChangeUsername}
                 />
-                <span
-                  onClick={() => {
-                    this.isShowHidePassword();
-                  }}
-                >
-                  <i
-                    className={
-                      this.state.isShowPassword
-                        ? "fas fa-eye"
-                        : "fas fa-eye-slash"
-                    }
-                  ></i>
-                </span>
               </div>
             </div>
-            <div className="col-12">{this.state.errMessage}</div>
-            <div className="col-12">
-              <button
-                className="btn-login"
-                onClick={() => this.handleButtonLogin()}
-              >
-                Đăng nhập
+
+            <div className="login-input">
+              <label htmlFor="login-password">Mật khẩu</label>
+              <div className="input-wrap">
+                <i className="fas fa-lock input-icon"></i>
+                <input
+                  id="login-password"
+                  className="form-control"
+                  name="password"
+                  autoComplete="current-password"
+                  placeholder="Nhập mật khẩu"
+                  type={isShowPassword ? "text" : "password"}
+                  value={password}
+                  onChange={this.handleOnChangePassword}
+                />
+                <button
+                  type="button"
+                  className="toggle-password"
+                  aria-label={isShowPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                  onClick={this.isShowHidePassword}
+                >
+                  <i
+                    className={isShowPassword ? "fas fa-eye" : "fas fa-eye-slash"}
+                  ></i>
+                </button>
+              </div>
+            </div>
+
+            {errMessage && (
+              <div className="login-error" role="alert">
+                <i className="fas fa-exclamation-circle"></i> {errMessage}
+              </div>
+            )}
+
+            <button type="submit" className="btn-login" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <span className="spinner"></span> Đang đăng nhập...
+                </>
+              ) : (
+                "Đăng nhập"
+              )}
+            </button>
+
+            <div className="forget-password">
+              <Link to="/forgot-password">Quên mật khẩu?</Link>
+            </div>
+
+            <div className="divider">
+              <span>Hoặc đăng nhập với</span>
+            </div>
+            <div className="social-login">
+              <button type="button" className="google" aria-label="Google">
+                <i className="fab fa-google"></i>
+              </button>
+              <button type="button" className="facebook" aria-label="Facebook">
+                <i className="fab fa-facebook-f"></i>
               </button>
             </div>
-            <div className="col-12 forget-password">
-              <p>Bạn quên mật khẩu?</p>
-            </div>
-            <div className="col-12 text-center">
-              <p>Hoặc đăng nhập với:</p>
-            </div>
-            <div className="col-12 social-login">
-              <i className="fab fa-google-plus-g google"></i>
-              <i className="fab fa-facebook-f facebook"></i>
-            </div>
-          </div>
-        </div>
-      </div>
+
+            <a className="back-home" href="/home">
+              <i className="fas fa-arrow-left"></i> Về trang chủ
+            </a>
+      </AuthLayout>
     );
   }
 }

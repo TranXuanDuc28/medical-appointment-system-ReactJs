@@ -25,6 +25,8 @@ import Home from "../routes/Home";
 import HomePage from "../containers/HomePage/HomePage";
 // import Login from '../routes/Login';
 import Login from "./Auth/Login";
+import ForgotPassword from "./Auth/ForgotPassword";
+import ResetPassword from "./Auth/ResetPassword";
 import Header from "./Header/Header";
 import System from "../routes/System";
 import DetailDoctors from "./Patient/Doctor/DetailDoctors";
@@ -181,7 +183,7 @@ function useSocketPaymentNotification() {
 }
 
 // Chỉ hiển thị trợ lý AI trên khu vực bệnh nhân/công khai; ẩn ở các màn hình nhân viên, TV sảnh và trang chat trực tiếp với bác sĩ
-const STAFF_OR_AUTH_PATH = /^\/(reception|tv|doctor|triage|coordinator|system|login|chat-patient)(\/|$)/i;
+const STAFF_OR_AUTH_PATH = /^\/(reception|tv|doctor|triage|coordinator|system|login|forgot-password|reset-password|chat-patient)(\/|$)/i;
 function PatientOnlyAIAssistant() {
   const { pathname } = useLocation();
   if (STAFF_OR_AUTH_PATH.test(pathname || "")) return null;
@@ -270,6 +272,8 @@ class App extends Component {
                     path={path.LOGIN}
                     component={userIsNotAuthenticated(Login)}
                   />
+                  <Route path={path.FORGOT_PASSWORD} component={ForgotPassword} />
+                  <Route path={path.RESET_PASSWORD} component={ResetPassword} />
                   <Route
                     path={path.SYSTEM}
                     component={userIsAuthenticated(System)}
